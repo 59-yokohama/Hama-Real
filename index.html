@@ -137,7 +137,7 @@ function editCl(){S.e=1;save();start();window.scrollTo(0,0)}
 
 function head(){var D=dayItems(),n=D.filter(ok).length,p=Math.round(n/D.length*100);return '<div class="card"><div class="top"><div class="row" style="gap:8px"><div class="sub">'+esc(S.cl+"組 "+S.name+"班")+'</div><button class="edit" onclick="editCl()">✏️ 直す</button></div></div><div class="pt" style="margin-top:4px">'+score()+' pt</div>'+(day()?'<div class="bar"><i style="width:'+p+'%"></i></div><div class="sub" style="font-size:13px">クリア '+n+' / '+D.length+'</div>':'')+'</div>'+QUEST}
 
-function hero(i){var m=M[i];return '<div class="card hero"><span class="tag">'+tagOf(i)+'　+'+m.pt+'pt</span><div class="big">'+m.ic+'</div><h1>'+m.t+'</h1><p class="sub">'+m.h+'</p><label class="btn w2">📷 写真を撮る・選ぶ<input type="file" accept="image/*" hidden onchange="pic(this,'+i+')"></label></div>'}
+function hero(i){var m=M[i];return '<div class="card hero"><span class="tag">'+tagOf(i)+'　+'+m.pt+'pt</span><div class="big">'+m.ic+'</div><h1>'+m.t+'</h1><p class="sub">'+m.h+'</p><label class="btn w2">📷 カメラで撮る<input type="file" accept="image/*" capture="environment" hidden onchange="pic(this,'+i+')"></label><label class="btn g" style="margin-top:8px">🖼️ アルバムから選ぶ<input type="file" accept="image/*" hidden onchange="pic(this,'+i+')"></label></div>'}
 function done(i){var m=M[i];return '<div class="card done" onclick="story('+i+')"><div class="row"><div class="big">'+m.ic+'</div><div><b>'+m.t+'</b><div class="sub">✅ +'+m.pt+'pt'+(S.s[i]?'・提出済み':'・<span style="color:var(--ac2);font-weight:700">未提出</span>')+'</div></div></div><div class="th">'+(S.d[i]||[]).map(function(t){return'<img src="'+t+'" alt="">'}).join("")+'</div></div>'}
 function lockCard(icon,text){return '<div class="card lock"><div class="row"><div class="big">'+icon+'</div><b>'+text+'</b></div></div>'}
 
@@ -185,43 +185,4 @@ async function judge(m,u){if(typeof claude==="undefined"||!claude||!claude.use)r
 function wait(on){var e=document.getElementById("wt");if(on&&!e){e=document.createElement("div");e.id="wt";e.className="modal";e.innerHTML='<div class="card"><div class="big">🔍</div><b>AI審判が判定中…</b></div>';document.body.appendChild(e)}else if(!on&&e)e.remove()}
 function toBlob(u){var p=u.split(","),b=atob(p[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:"image/jpeg"})}
 function confetti(){var e=["🎉","⭐","✨","🎊","📸"];for(var i=0;i<24;i++){var d=document.createElement("div");d.className="cf";d.textContent=e[i%5];d.style.left=Math.random()*100+"vw";d.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(d);setTimeout(function(x){x.remove()},3200,d)}}
-function toast(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:var(--ac);color:#fff;padding:12px 18px;border-radius:99px;font-weight:800;z-index:30;white-space:nowrap";document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
-
-// ===== クリアしたとき：STEP1 保存 → STEP2 提出 =====
-function formUrl(i){return FORM.replace("NAME",encodeURIComponent(S.name)).replace("CLASS",encodeURIComponent(S.cl||"")).replace("MISSION",encodeURIComponent(M[i].t))}
-function formBtn(i,label){return '<a class="btn" style="text-decoration:none;margin-top:8px" href="'+formUrl(i)+'" target="_blank" rel="noopener" onclick="event.stopPropagation();goForm('+i+',this)">'+label+'</a>'}
-function clearModal(c,cm){var m=M[c],o=document.createElement("div");o.className="modal";o.id="cm";
- o.innerHTML='<div class="card"><span class="tag">🎉 '+kind(c)+'クリア！ +'+m.pt+'pt</span><div class="row" style="margin-top:8px"><div class="big">'+m.ic+'</div><h1 style="font-size:20px">'+m.t+'</h1></div>'+(cm?'<p class="sub">🤖 審判より：'+esc(cm)+'</p>':'')+
- '<div class="step go" id="s1"><div class="lbl">STEP 1</div><b>📥 写真をアルバムに保存しよう</b><button class="btn w2" style="margin-top:10px" onclick="saveStep()">📥 アルバムに保存</button><button class="lnk" onclick="markSaved()">アルバムにもうある写真ならスキップ</button></div>'+
- '<div class="step off" id="s2"><div class="lbl">STEP 2</div><b>いま保存した写真を、フォームで提出しよう</b>'+formBtn(c,"📤 フォームを開いて提出")+'<p class="sub" style="margin:6px 0 0;font-size:13px">写真は「アルバム」から選んでね。</p></div>'+
- '<button class="btn g" style="margin-top:6px" onclick="closeModals();draw()">あとで提出する</button></div>';
- document.body.appendChild(o)}
-function isIOS(){var u=navigator.userAgent;return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}
-function markSaved(){var a=document.getElementById("s1"),b=document.getElementById("s2");if(a){a.className="step ok";a.innerHTML='<div class="lbl" style="color:var(--ok)">STEP 1　✅ できた！</div><b>📥 写真をアルバムに保存しました</b>'}if(b){b.className="step go";b.querySelector(".lbl").textContent="STEP 2　つぎはこれ！"}}
-async function saveStep(){var b=LB||(LBP&&await LBP);if(!b){markSaved();return}var f=new File([b],"hama-real-"+Date.now()+".jpg",{type:"image/jpeg"});
- if(isIOS()&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});markSaved()}catch(e){if(e&&e.name!="AbortError")fallbackSave(b)}return}
- if(isIOS()){fallbackSave(b);return}
- var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast("📥 保存しました");markSaved()}
-function fallbackSave(b){var o=document.createElement("div");o.className="modal";o.style.zIndex=12;o.innerHTML='<div class="card"><b>画像を長押しして「写真に追加」を選んでね</b><img style="width:100%;border-radius:12px;margin:10px 0" src="'+URL.createObjectURL(b)+'" alt=""><button class="btn">保存できた！</button></div>';o.querySelector("button").onclick=function(){o.remove();markSaved()};document.body.appendChild(o)}
-
-// ===== フォームから戻ってきたとき：提出できた？ → 豆知識 =====
-function goForm(i,el){S.pf=i;S.pft=Date.now();save();if(el&&!(el.nextElementSibling&&el.nextElementSibling.classList.contains("yes"))){var b=document.createElement("button");b.className="btn w2 yes";b.style.marginTop="8px";b.textContent="✅ 提出できた！";b.onclick=function(e){e.stopPropagation();S.s[i]=1;S.pf=null;save();closeModals();trivia()};el.parentNode.insertBefore(b,el.nextSibling)}}
-function backCheck(){if(document.visibilityState!="visible"||S.pf==null||S.pf===undefined)return;if(Date.now()-(S.pft||0)<1500)return;var i=S.pf;closeModals();ask(i)}
-document.addEventListener("visibilitychange",backCheck);window.addEventListener("focus",function(){setTimeout(backCheck,300)});
-function ask(i){if(document.getElementById("ak"))return;var o=document.createElement("div");o.className="modal";o.id="ak";
- o.innerHTML='<div class="card"><h1 style="font-size:22px">📤 フォーム、提出できた？</h1><p class="sub">'+M[i].ic+' '+M[i].t+'</p><div class="row" style="margin-top:10px"><button class="btn" id="yes">できた！</button>'+formBtn(i,"開き直す").replace('class="btn"','class="btn g"').replace("margin-top:8px","margin-top:0")+'</div><button class="lnk" id="no">あとで提出する</button></div>';
- o.querySelector("#yes").onclick=function(){S.s[i]=1;S.pf=null;save();o.remove();trivia()};
- o.querySelector("#no").onclick=function(){S.pf=null;save();o.remove();draw()};
- document.body.appendChild(o)}
-function trivia(){if(S.tv.length>=TV.length)S.tv=[];var L=TV.map(function(x,i){return i}).filter(function(i){return S.tv.indexOf(i)<0}),k=L[Math.floor(Math.random()*L.length)];S.tv.push(k);save();var t=TV[k];
- var o=document.getElementById("tv");if(!o){o=document.createElement("div");o.className="modal";o.id="tv";document.body.appendChild(o)}
- o.innerHTML='<div class="card hero" style="background:linear-gradient(135deg,var(--ac),var(--ac2))"><span class="tag">🎲 横浜こぼれ話</span><div class="tvimg">'+t.img.map(function(s){return'<img src="'+s+'" alt="'+t.t+'"'+(t.fit?' style="object-fit:contain"':'')+'>'}).join("")+'</div><h1 style="font-size:22px">'+t.ic+' '+t.t+'</h1><p style="line-height:1.8">'+t.s+'</p><div class="row"><button class="btn w2" onclick="trivia()">🎲 もう1つ見る</button><button class="btn" style="background:#0003" onclick="closeModals();draw()">とじる</button></div></div>'}
-
-// ===== クリアしたものをタップしたとき =====
-function story(i){var m=M[i],o=document.createElement("div");o.className="modal";o.innerHTML='<div class="card"><div class="tag">'+tagOf(i)+'</div><div class="big">'+m.ic+'</div><h1>'+m.t+'</h1><p style="line-height:1.8">'+m.s+'</p><div class="th">'+(S.d[i]||[]).map(function(t){return'<img src="'+t+'" alt="">'}).join("")+'</div>'+formBtn(i,S.s[i]?"📤 もう一度フォームで提出（提出済み✅）":"📤 写真をフォームで提出")+'<button class="btn g" style="margin-top:8px">とじる</button><button class="lnk" onclick="undo(this,'+i+')">🗑️ この写真を取り消す（撮り直す）</button></div>';o.querySelector(".btn.g").onclick=function(){o.remove();draw()};document.body.appendChild(o)}
-function undo(b,i){if(b.dataset.a){delete S.d[i];delete S.s[i];if(S.t)delete S.t[i];if(S.pf===i)S.pf=null;save();closeModals();draw();toast("🗑️ 取り消しました。撮り直せるよ！")}else{b.dataset.a=1;b.textContent="⚠️ もう一度押すと、写真とポイントが取り消されます"}}
-
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
-draw();
-if(S.name&&S.pf!=null)ask(S.pf);
-</script></body></html>
+function toast(t){var d=document.createElement("div");d.textContent=t
